@@ -108,13 +108,13 @@
         hint: "Choose the option that best matches your work.",
         options: [
           { label: "Work, excavation, or lane closures in a public street or sidewalk", next: "row_type" },
-          { label: "Placing a structure, dumpster, fence, or object on Town property", next: "res_encroachment" },
+          { label: "Placing a structure, dumpster, or object on Town right of way", next: "res_encroachment" },
           { label: "Volunteering to clean up and maintain a local roadway", next: "res_adopt" },
           { label: "Building, remodeling, or private-property construction", next: "res_building" }
         ]
       },
       row_type: {
-        question: "Will the work disturb the roadway, curb, sidewalk, or underground utilities?",
+        question: "Will the work disturb the roadway, curb, sidewalk, bike lane, or underground utilities?",
         hint: "Includes trenching, utility cuts, boring, or driveway aprons.",
         options: [
           { label: "Yes — excavating, cutting, or modifying public infrastructure", next: "res_row" },
