@@ -147,4 +147,175 @@
   <script>
     const BOUNDARY_EXPLORER_URL = "https://experience.arcgis.com/experience/3cd66453469b4d74b767e2815eeb9e44";
 
-    const TREE
+    const TREE = {
+      start: {
+        question: "Is your project located inside Town of Timnath limits?",
+        hint: `Not sure? <a href="${BOUNDARY_EXPLORER_URL}" target="_blank" rel="noopener">Check your address in the Boundary Explorer ↗</a>`,
+        options: [
+          { label: "Yes — inside Town of Timnath limits", next: "project_type" },
+          { label: "No — in the Growth Management Area (GMA) or unincorporated Larimer County", next: "res_gma" },
+          { label: "I'm still not sure — open the Boundary Explorer", next: "res_check_boundary" }
+        ]
+      },
+      project_type: {
+        question: "What type of project or activity are you planning?",
+        hint: "Choose the option that best matches your work.",
+        options: [
+          { label: "Work, excavation, or lane closures in a public street or sidewalk", next: "row_type" },
+          { label: "Placing a structure, dumpster, or object on Town Right-of-Way", next: "res_encroachment" },
+          { label: "Volunteering to clean up and maintain a local roadway", next: "res_adopt" },
+          { label: "Building, remodeling, or private-property construction", next: "res_building" }
+        ]
+      },
+      row_type: {
+        question: "Will the work disturb the roadway, curb, sidewalk, bike lane, or underground utilities?",
+        hint: "Includes trenching, utility cuts, boring, or driveway aprons.",
+        options: [
+          { label: "Yes — excavating, cutting, or modifying public infrastructure", next: "res_row" },
+          { label: "No — temporarily occupying space (e.g., staging, dumpster, crane)", next: "res_encroachment" }
+        ]
+      },
+
+      // --- Results ---
+      res_check_boundary: {
+        result: true,
+        title: "Verify Your Jurisdiction First",
+        description: "Use the Town of Timnath Boundary Explorer to search your address and confirm whether the parcel is inside Town limits or in the Growth Management Area (GMA), then return here to finish.",
+        linkLabel: "Open Boundary Explorer",
+        linkUrl: BOUNDARY_EXPLORER_URL
+      },
+      res_gma: {
+        result: true,
+        title: "Outside Town Limits (GMA / Larimer County)",
+        description: "Projects in the Growth Management Area (GMA) or unincorporated areas are generally permitted through Larimer County rather than the Town of Timnath. Confirm parcel jurisdiction using the Boundary Explorer or contact the Planning Department.",
+        linkLabel: "Check Parcel in Boundary Explorer",
+        linkUrl: BOUNDARY_EXPLORER_URL
+      },
+      res_row: {
+        result: true,
+        title: "Right-of-Way (ROW) Permit",
+        description: "Required for excavation, utility work, boring, or construction within the public right-of-way.",
+        materials: [
+          "Drawings and Specifications (11×17 sheet) depicting ROW, utilities, landscaping, irrigation/drainage, and proposed work details within 300 ft.",
+          "Proposed Construction Traffic Control (11×17 sheet)",
+          "Proposed Construction Schedule (8 ½ × 11 sheet)",
+          "Contractor License (8 ½ × 11 sheet)",
+          "Contractor Insurance (8 ½ × 11 sheet)"
+        ],
+        expiration: "The permit expires 30 days from the date of substantial completion of the work, not to exceed a total of 90 days from the date of approval. Additional permits and fees are required if work is not substantially completed before expiration.",
+        instructionsLabel: "View Full ROW Application Instructions (PDF) ↗",
+        instructionsUrl: "https://timnath.org/wp-content/uploads/2026/08/ROW-Application-Instructions.pdf",
+        linkLabel: "Open ROW Permit Application",
+        linkUrl: "https://arcg.is/0vjbLu3"
+      },
+      res_encroachment: {
+        result: true,
+        title: "Encroachment Permit",
+        description: "Required when temporarily or permanently placing objects, structures, or staging materials within Town right-of-way or public easements.",
+        linkLabel: "Open Encroachment Permit Application",
+        linkUrl: "https://arcg.is/0TK1T81"
+      },
+      res_adopt: {
+        result: true,
+        title: "Adopt-a-Street Program",
+        description: "Apply to sponsor and maintain a designated stretch of Town roadway.",
+        linkLabel: "Open Adopt-a-Street Application",
+        linkUrl: "https://timnath.org/adopt-a-street/"
+      },
+      res_building: {
+        result: true,
+        title: "Building / Development Permit",
+        description: "Private-property construction, remodels, and site development are handled through the Town's permitting portal.",
+        linkLabel: "Go to Building & Planning Permits",
+        linkUrl: "https://public.mygov.us/timnath_co/"
+      }
+    };
+
+    const historyStack = ["start"];
+    const container = document.getElementById("wizard");
+
+    function render() {
+      const nodeId = historyStack[historyStack.length - 1];
+      const node = TREE[nodeId];
+
+      if (node.result) {
+        const materialsHtml = node.materials
+          ? `
+            <div style="margin: 1rem 0;">
+              <h3 style="font-size: 0.95rem; margin: 0 0 0.4rem;">Application Materials Needed</h3>
+              <ul class="hint" style="margin: 0; padding-left: 1.25rem;">
+                ${node.materials.map(item => `<li style="margin-bottom: 0.25rem;">${item}</li>`).join("")}
+              </ul>
+            </div>
+          `
+          : "";
+
+        const expirationHtml = node.expiration
+          ? `
+            <div style="margin: 1rem 0;">
+              <h3 style="font-size: 0.95rem; margin: 0 0 0.4rem;">Permit Expiration</h3>
+              <p class="hint" style="margin: 0;">${node.expiration}</p>
+            </div>
+          `
+          : "";
+
+        const instructionsHtml = node.instructionsUrl
+          ? `
+            <p class="hint" style="margin: 0.75rem 0 0;">
+              <a href="${node.instructionsUrl}" target="_blank" rel="noopener">${node.instructionsLabel || "View Full Instructions"}</a>
+            </p>
+          `
+          : "";
+
+        container.innerHTML = `
+          <div class="result-box">
+            <h2 class="result-title">${node.title}</h2>
+            <p class="hint" style="margin-bottom:0.6rem;">${node.description}</p>
+            ${materialsHtml}
+            ${expirationHtml}
+            <a class="cta-btn" href="${node.linkUrl}" target="_blank" rel="noopener">${node.linkLabel}</a>
+            ${instructionsHtml}
+          </div>
+          <div class="nav">
+            <button class="link-btn" onclick="goBack()">← Back</button>
+            <button class="link-btn" onclick="restart()">Start Over</button>
+          </div>`;
+        return;
+      }
+
+      const optsHtml = node.options
+        .map(o => `<button class="opt-btn" onclick="goTo('${o.next}')">${o.label}</button>`)
+        .join("");
+
+      container.innerHTML = `
+        <h2 class="question">${node.question}</h2>
+        ${node.hint ? `<p class="hint">${node.hint}</p>` : ""}
+        <div class="options">${optsHtml}</div>
+        <div class="nav">
+          <button class="link-btn" onclick="goBack()" ${historyStack.length === 1 ? "disabled" : ""}>← Back</button>
+          <button class="link-btn" onclick="restart()" ${historyStack.length === 1 ? "disabled" : ""}>Start Over</button>
+        </div>`;
+    }
+
+    function goTo(id) {
+      historyStack.push(id);
+      render();
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        render();
+      }
+    }
+
+    function restart() {
+      historyStack.length = 1;
+      historyStack[0] = "start";
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
